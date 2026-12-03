@@ -1,0 +1,63 @@
+<resources>
+    <string name="app_name">PulseClean</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_residual">Residual</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_recovery">Update Lab</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_subtitle">System Telemetry &amp; Cache</string>
+    <string name="health_score_label">Responsiveness</string>
+    <string name="benchmark_run">Run Speed Test</string>
+    <string name="benchmark_running">Sampling Frames…</string>
+    <string name="quick_optimize_title">One-Tap Cache Sweep</string>
+    <string name="quick_optimize_desc">Clear app cache and trigger Android system-wide cache cleanup to recover free storage.</string>
+    <string name="action_clear_all_cache">Clear System Cache</string>
+    <string name="action_clean_app_cache">Clean App Cache</string>
+    <string name="metric_storage">Internal Storage</string>
+    <string name="metric_ram">Available RAM</string>
+    <string name="metric_thermal">Thermal State</string>
+    <string name="metric_uptime">System Uptime</string>
+    <string name="post_update_alert_title">Slow after a recent Android update?</string>
+    <string name="post_update_alert_desc">OS upgrades leave stale caches, temp installers, and heavy background re-indexing. Run the Post-Update Recovery Playbook.</string>
+    <string name="open_update_lab">Open Update Lab</string>
+
+    <!-- Residual Cleaner Screen -->
+    <string name="residual_title">Residual &amp; Junk Sweep</string>
+    <string name="residual_subtitle">Zero-permission folder scan via Android SAF</string>
+    <string name="residual_add_folder">Scan a Folder</string>
+    <string name="residual_rescan_all">Rescan All</string>
+    <string name="residual_clean_selected">Clean Selected</string>
+    <string name="residual_empty_title">Select a folder to sweep residual junk</string>
+    <string name="residual_empty_body">Pick your Downloads, Documents, or leftover app folders. PulseClean detects stale APKs, .tmp/.log remnants, duplicate downloads, empty folders, and aging large files—without requesting broad storage access.</string>
+    <string name="residual_no_junk_title">Scanned folders are spotless</string>
+    <string name="residual_no_junk_body">No stale APKs, temp logs, duplicate copies, or empty residual folders were detected.</string>
+    <string name="system_cache_card_title">Android App Cache Cleaner</string>
+    <string name="system_cache_card_desc">Uses Android\'s native system dialog to safely purge cached data across all installed apps.</string>
+
+    <!-- Background Tasks Screen -->
+    <string name="tasks_title">Background Tasks</string>
+    <string name="tasks_subtitle">Memory pressure, standby buckets &amp; app controls</string>
+    <string name="usage_access_banner_title">Enable Usage Access for Deep Audit</string>
+    <string name="usage_access_banner_desc">Grant Android Usage Access to see real app activity, last active times, and standby buckets so you can restrict heavy background tasks.</string>
+    <string name="grant_usage_access">Grant Access</string>
+    <string name="manage_app_action">Manage</string>
+    <string name="system_shortcuts_title">Android Speed Controls</string>
+
+    <!-- Post-Update Lab & History Screen -->
+    <string name="recovery_title">Post-Update Recovery</string>
+    <string name="recovery_subtitle">Restore original speed after Android OS upgrades</string>
+    <string name="recovery_checklist_title">Update Recovery Playbook</string>
+    <string name="recovery_history_title">Optimization Log</string>
+    <string name="recovery_history_empty">No cleanups logged yet. Run a cache sweep, residual scan, or responsiveness benchmark to track progress.</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_refresh_telemetry">Refresh device telemetry</string>
+    <string name="cd_toggle_theme">Toggle dark and light theme</string>
+    <string name="cd_remove_folder">Remove scanned folder</string>
+    <string name="cd_open_app_settings">Open Android App Info settings</string>
+    <string name="cd_update_hero">Post-update performance optimization illustration</string>
+    <string name="cd_app_icon">Installed application icon</string>
+</resources>

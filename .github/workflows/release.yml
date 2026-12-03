@@ -1,0 +1,118 @@
+name: Android Release Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build Signed Release APK & AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Prepare release signing keystore
+        id: keystore
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/my-upload-key.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::error::KEYSTORE_BASE64 is set, but STORE_PASSWORD or KEY_PASSWORD secret is missing."
+              exit 1
+            fi
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=production" >> "$GITHUB_OUTPUT"
+            echo "Using production release keystore from GitHub Secrets."
+          else
+            echo "::warning::KEYSTORE_BASE64 secret is not configured yet. Building with an ephemeral signing key. Add KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD in GitHub Repo Settings > Secrets > Actions for consistent Play Store / update signing."
+            EPHEMERAL_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::$EPHEMERAL_PASS"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storetype PKCS12 \
+              -alias upload \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -storepass "$EPHEMERAL_PASS" \
+              -keypass "$EPHEMERAL_PASS" \
+              -dname "CN=PulseClean CI, OU=Release, O=PulseClean, L=Unknown, ST=Unknown, C=US"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "EPHEMERAL_STORE_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "EPHEMERAL_KEY_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=ephemeral" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Release APK and App Bundle (AAB)
+        env:
+          STORE_PASSWORD: ${{ steps.keystore.outputs.SIGNING_MODE == 'production' && secrets.STORE_PASSWORD || env.EPHEMERAL_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ steps.keystore.outputs.SIGNING_MODE == 'production' && secrets.KEY_PASSWORD || env.EPHEMERAL_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseClean-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Release AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseClean-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Create GitHub Release for Version Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          APK_FILE="$(ls app/build/outputs/apk/release/*.apk | head -n 1)"
+          AAB_FILE="$(ls app/build/outputs/bundle/release/*.aab | head -n 1)"
+          cp "$APK_FILE" "${RUNNER_TEMP}/PulseClean-${TAG_NAME}.apk"
+          cp "$AAB_FILE" "${RUNNER_TEMP}/PulseClean-${TAG_NAME}.aab"
+          gh release create "$TAG_NAME" \
+            "${RUNNER_TEMP}/PulseClean-${TAG_NAME}.apk" \
+            "${RUNNER_TEMP}/PulseClean-${TAG_NAME}.aab" \
+            --title "PulseClean ${TAG_NAME}" \
+            --generate-notes \
+            --latest
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/my-upload-key.jks"

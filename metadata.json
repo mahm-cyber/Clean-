@@ -1,0 +1,6 @@
+{
+  "name": "PulseClean",
+  "description": "Device cache cleaner, residual file scanner, and post-update performance optimizer for Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
