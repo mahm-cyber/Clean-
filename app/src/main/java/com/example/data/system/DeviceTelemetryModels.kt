@@ -155,7 +155,23 @@ data class InstalledAppTask(
     val lastUsedTimestamp: Long,
     val wakeEventCount24h: Int,
     val activityTier: ActivityTier,
-    val isSystemApp: Boolean
+    val isSystemApp: Boolean,
+    val isUpdatedSystemApp: Boolean = false,
+    val isSideloaded: Boolean = false,
+    val installerLabel: String = "",
+    val riskSignals: List<String> = emptyList()
+) {
+    val needsSecurityReview: Boolean
+        get() = !isSystemApp && (isSideloaded || riskSignals.isNotEmpty())
+}
+
+data class UpdatedSystemApp(
+    val packageName: String,
+    val appName: String,
+    val versionName: String,
+    val icon: ImageBitmap?,
+    val updateApkBytes: Long,
+    val lastUpdatedTime: Long
 )
 
 enum class RecoveryStepAction {

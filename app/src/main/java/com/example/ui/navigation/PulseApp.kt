@@ -416,6 +416,12 @@ fun PulseCleanApp(
                                         }
                                     }
                                 },
+                                onOpenSystemAppRollback = { pkg ->
+                                    launchSafeIntent(
+                                        intent = viewModel.createAppDetailsIntent(pkg),
+                                        fallbackMessage = "Unable to open App Info for this system app."
+                                    )
+                                },
                                 onClearHistory = { viewModel.clearHistory() }
                             )
                         }

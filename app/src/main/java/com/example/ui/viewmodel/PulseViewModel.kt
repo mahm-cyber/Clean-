@@ -20,6 +20,7 @@ import com.example.data.system.ResidualCategory
 import com.example.data.system.ResidualFileScanner
 import com.example.data.system.ResidualJunkItem
 import com.example.data.system.ResponsivenessBenchmark
+import com.example.data.system.UpdatedSystemApp
 import com.example.ui.components.FormatUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +34,8 @@ import kotlinx.coroutines.launch
 enum class TaskFilter(val label: String) {
     ALL("All Apps"),
     ACTIVE("Active 24h"),
-    HEAVY("Heavy Load")
+    HEAVY("Heavy Load"),
+    SECURITY("Security Review")
 }
 
 data class PulseUiState(
@@ -52,12 +54,14 @@ data class PulseUiState(
     val isDeletingResidual: Boolean = false,
     val lastScannedFileCount: Int = 0,
 
-    // Background task auditor
+    // Background task & security auditor
     val hasUsageAccess: Boolean = false,
     val isAuditingTasks: Boolean = false,
     val backgroundApps: List<InstalledAppTask> = emptyList(),
+    val updatedSystemApps: List<UpdatedSystemApp> = emptyList(),
     val activeApps24h: Int = 0,
     val heavyAppsCount: Int = 0,
+    val reviewSecurityCount: Int = 0,
     val taskFilter: TaskFilter = TaskFilter.ALL,
     val taskSearchQuery: String = "",
 
@@ -86,6 +90,7 @@ data class PulseUiState(
                 TaskFilter.ALL -> backgroundApps
                 TaskFilter.ACTIVE -> backgroundApps.filter { it.activityTier != ActivityTier.IDLE }
                 TaskFilter.HEAVY -> backgroundApps.filter { it.activityTier == ActivityTier.HEAVY }
+                TaskFilter.SECURITY -> backgroundApps.filter { it.needsSecurityReview }
             }
             val query = taskSearchQuery.trim()
             return if (query.isEmpty()) {
@@ -400,8 +405,10 @@ class PulseViewModel(application: Application) : AndroidViewModel(application) {
                     isAuditingTasks = false,
                     hasUsageAccess = result.hasUsageAccess,
                     backgroundApps = result.apps,
+                    updatedSystemApps = result.updatedSystemApps,
                     activeApps24h = result.activeLast24hCount,
-                    heavyAppsCount = result.heavyAppCount
+                    heavyAppsCount = result.heavyAppCount,
+                    reviewSecurityCount = result.reviewSecurityCount
                 )
             }
         }

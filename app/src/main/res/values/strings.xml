@@ -50,6 +50,11 @@
     <string name="recovery_title">Post-Update Recovery</string>
     <string name="recovery_subtitle">Restore original speed after Android OS upgrades</string>
     <string name="recovery_checklist_title">Update Recovery Playbook</string>
+    <string name="recovery_updated_system_title">Updated System Apps</string>
+    <string name="recovery_updated_system_subtitle">Roll back heavy pre-installed app updates to factory version without erasing your data</string>
+    <string name="recovery_rollback_action">Roll Back</string>
+    <string name="recovery_rollback_hint">In Android App Info, tap the ⋮ menu → Uninstall updates to restore factory version safely.</string>
+    <string name="recovery_updated_system_empty">No updated pre-installed system apps detected right now.</string>
     <string name="recovery_history_title">Optimization Log</string>
     <string name="recovery_history_empty">No cleanups logged yet. Run a cache sweep, residual scan, or responsiveness benchmark to track progress.</string>
 

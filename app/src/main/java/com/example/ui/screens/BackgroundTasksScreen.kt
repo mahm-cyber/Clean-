@@ -305,6 +305,7 @@ fun BackgroundTasksScreen(
                                 TaskFilter.ALL -> uiState.backgroundApps.size
                                 TaskFilter.ACTIVE -> uiState.activeApps24h
                                 TaskFilter.HEAVY -> uiState.heavyAppsCount
+                                TaskFilter.SECURITY -> uiState.reviewSecurityCount
                             }
                             FilterChip(
                                 selected = uiState.taskFilter == filter,
@@ -467,7 +468,10 @@ private fun AppTaskAuditRow(
                     val lastSeen = FormatUtils.formatRelativeTime(app.lastUsedTimestamp)
                     "24h: $activeTime • ${app.wakeEventCount24h} wakes • $lastSeen"
                 } else {
-                    if (app.isSystemApp) "System app • v${app.versionName}" else "User app • v${app.versionName}"
+                    val source = app.installerLabel.ifBlank {
+                        if (app.isSystemApp) "Pre-installed" else "Installed"
+                    }
+                    "$source • v${app.versionName}"
                 }
                 Text(
                     text = meta,
@@ -476,13 +480,24 @@ private fun AppTaskAuditRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (hasUsageAccess) {
+                if (hasUsageAccess || app.riskSignals.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    StatusPill(
-                        text = app.activityTier.label,
-                        containerColor = tierColor.copy(alpha = 0.14f),
-                        contentColor = tierColor
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (hasUsageAccess) {
+                            StatusPill(
+                                text = app.activityTier.label,
+                                containerColor = tierColor.copy(alpha = 0.14f),
+                                contentColor = tierColor
+                            )
+                        }
+                        app.riskSignals.take(2).forEach { signal ->
+                            StatusPill(
+                                text = signal,
+                                containerColor = extended.dangerContainer,
+                                contentColor = extended.danger
+                            )
+                        }
+                    }
                 }
             }
 

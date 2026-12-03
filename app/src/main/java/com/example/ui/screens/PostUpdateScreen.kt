@@ -20,12 +20,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FolderDelete
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
@@ -52,6 +55,7 @@ import com.example.R
 import com.example.data.local.OptimizationRecordEntity
 import com.example.data.system.RecoveryStepAction
 import com.example.data.system.RecoveryStepSpec
+import com.example.data.system.UpdatedSystemApp
 import com.example.ui.components.FormatUtils
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
@@ -64,6 +68,7 @@ fun PostUpdateScreen(
     uiState: PulseUiState,
     onToggleStep: (String) -> Unit,
     onExecuteStepAction: (RecoveryStepSpec) -> Unit,
+    onOpenSystemAppRollback: (String) -> Unit,
     onClearHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -177,8 +182,84 @@ fun PostUpdateScreen(
                 }
             }
 
+            // Updated System Apps Rollback Section (Factory Version Restore)
+            item {
+                val totalUpdateBytes = uiState.updatedSystemApps.sumOf { it.updateApkBytes }
+                SectionHeader(
+                    title = "${stringResource(R.string.recovery_updated_system_title)} (${uiState.updatedSystemApps.size})",
+                    subtitle = stringResource(R.string.recovery_updated_system_subtitle),
+                    trailing = if (totalUpdateBytes > 0L) {
+                        {
+                            StatusPill(
+                                text = FormatUtils.formatBytes(totalUpdateBytes),
+                                containerColor = extended.warningContainer,
+                                contentColor = extended.warning
+                            )
+                        }
+                    } else {
+                        null
+                    }
+                )
+            }
+
+            item {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = extended.infoContainer.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, extended.info.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = null,
+                            tint = extended.info,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.recovery_rollback_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
+            if (uiState.updatedSystemApps.isEmpty()) {
+                item {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, extended.subtleBorder),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.recovery_updated_system_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            } else {
+                items(
+                    items = uiState.updatedSystemApps,
+                    key = { "sys_upd_${it.packageName}" }
+                ) { sysApp ->
+                    UpdatedSystemAppCard(
+                        app = sysApp,
+                        onRollBackClick = { onOpenSystemAppRollback(sysApp.packageName) }
+                    )
+                }
+            }
+
             // 6-Step Post-Update Playbook
             item {
+                Spacer(modifier = Modifier.height(4.dp))
                 SectionHeader(
                     title = stringResource(R.string.recovery_checklist_title),
                     subtitle = "Targets cache staleness, residual files, and post-update background load"
@@ -414,6 +495,97 @@ private fun HistoryRecordCard(record: OptimizationRecordEntity) {
                     containerColor = extended.healthyContainer,
                     contentColor = extended.healthy
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatedSystemAppCard(
+    app: UpdatedSystemApp,
+    onRollBackClick: () -> Unit
+) {
+    val extended = PulseTheme.extendedColors
+    Surface(
+        onClick = onRollBackClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, extended.subtleBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("updated_system_app_${app.packageName}")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (app.icon != null) {
+                Image(
+                    bitmap = app.icon,
+                    contentDescription = stringResource(R.string.cd_app_icon),
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Apps,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.appName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val updatedRel = if (app.lastUpdatedTime > 0L) {
+                    FormatUtils.formatRelativeTime(app.lastUpdatedTime)
+                } else {
+                    "Updated"
+                }
+                Text(
+                    text = "v${app.versionName.ifBlank { "—" }} • $updatedRel",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (app.updateApkBytes > 0L) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    StatusPill(
+                        text = "Update APK: ${FormatUtils.formatBytes(app.updateApkBytes)}",
+                        containerColor = extended.warningContainer,
+                        contentColor = extended.warning
+                    )
+                }
+            }
+
+            FilledTonalButton(
+                onClick = onRollBackClick,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Restore,
+                    contentDescription = stringResource(R.string.cd_open_app_settings),
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.size(6.dp))
+                Text(text = stringResource(R.string.recovery_rollback_action))
             }
         }
     }

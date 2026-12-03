@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Verified
@@ -552,6 +552,6 @@ private fun categoryVisuals(category: ResidualCategory): Pair<ImageVector, Color
         ResidualCategory.TEMP_LOG -> Icons.Filled.Description to extended.danger
         ResidualCategory.DUPLICATE_COPY -> Icons.Filled.FileCopy to extended.info
         ResidualCategory.EMPTY_FOLDER -> Icons.Filled.FolderOpen to extended.healthy
-        ResidualCategory.LARGE_AGING -> Icons.Filled.InsertDriveFile to extended.warning
+        ResidualCategory.LARGE_AGING -> Icons.AutoMirrored.Filled.InsertDriveFile to extended.warning
     }
 }
