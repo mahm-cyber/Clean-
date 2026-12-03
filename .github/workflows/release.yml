@@ -44,9 +44,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+        with:
+          gradle-version: "9.3.1"
 
       - name: Prepare release signing keystore
         id: keystore
@@ -90,7 +89,7 @@ jobs:
         env:
           STORE_PASSWORD: ${{ steps.keystore.outputs.SIGNING_MODE == 'production' && secrets.STORE_PASSWORD || env.EPHEMERAL_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ steps.keystore.outputs.SIGNING_MODE == 'production' && secrets.KEY_PASSWORD || env.EPHEMERAL_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+        run: gradle :app:assembleRelease :app:bundleRelease --stacktrace
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
